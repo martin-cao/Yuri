@@ -45,7 +45,7 @@
             android:layout_margin="16dp"
             android:contentDescription="@string/ac_create_new_event"
             android:src="@drawable/add_48px"
-            app:tint="?attr/colorOnPrimary"
+            app:backgroundTint="?attr/colorPrimary"
             app:fabCustomSize="48dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
