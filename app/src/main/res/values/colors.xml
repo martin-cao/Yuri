@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Morandi Palette - Light Tones -->
+    <color name="morandi_blue_light">#B4C6DC</color>
+    <color name="morandi_green_light">#C2CBAE</color>
+    <color name="morandi_pink_light">#E2C4C4</color>
+    <color name="morandi_background_light">#F5F5F3</color>
+    <color name="morandi_text_primary_light">#000000</color>
+    <color name="morandi_surface_light">#FFFFFF</color>
+
+    <!-- Morandi Palette - Dark Tones -->
+    <color name="morandi_blue_dark">#5B7290</color>
+    <color name="morandi_green_dark">#6C7B5D</color>
+    <color name="morandi_pink_dark">#9E8282</color>
+    <color name="morandi_background_dark">#303030</color>
+    <color name="morandi_text_primary_dark">#EAEAEA</color>
+    <color name="morandi_surface_dark">#3C3C3C</color>
+</resources>
