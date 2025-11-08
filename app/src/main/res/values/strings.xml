@@ -2,6 +2,14 @@
     <string name="app_name">Yuri</string>
 
     <string name="day">Day</string>
+    <string name="countdown">Countdown</string>
+    <string name="count">Count</string>
+
+    <string name="detail_title">Add title</string>
+    <string name="detail_date">Select date</string>
+    <string name="detail_icon">Select icon</string>
+
+    <string name="detail_save">Save</string>
 
 
     <!-- Default Strings -->
