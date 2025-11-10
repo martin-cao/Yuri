@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="cardViewColor1" format="color" />
+    <attr name="cardViewColor2" format="color" />
+    <attr name="cardViewColor3" format="color" />
+</resources>

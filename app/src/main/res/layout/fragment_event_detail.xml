@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".EventDetailFragment">
+    tools:context=".ui.detail.EventDetailFragment">
 
     <com.google.android.material.button.MaterialButtonToggleGroup
         android:id="@+id/detail_toggle_group"

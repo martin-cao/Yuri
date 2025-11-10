@@ -13,7 +13,12 @@
 
         <item name="colorSurface">@color/morandi_surface_light</item>
         <item name="colorOnSurface">@color/morandi_text_primary_light</item>
+
+        <item name="cardViewColor1">@color/morandi_blue_light</item>
+        <item name="cardViewColor2">@color/morandi_green_light</item>
+        <item name="cardViewColor3">@color/morandi_pink_light</item>
     </style>
 
     <style name="Theme.Yuri" parent="Base.Theme.Yuri" />
+
 </resources>

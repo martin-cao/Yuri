@@ -13,5 +13,9 @@
 
         <item name="colorSurface">@color/morandi_surface_dark</item>
         <item name="colorOnSurface">@color/morandi_text_primary_dark</item>
+
+        <item name="cardViewColor1">@color/morandi_blue_dark</item>
+        <item name="cardViewColor2">@color/morandi_green_dark</item>
+        <item name="cardViewColor3">@color/morandi_pink_dark</item>
     </style>
 </resources>
