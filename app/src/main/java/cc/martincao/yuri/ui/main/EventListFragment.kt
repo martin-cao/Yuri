@@ -7,12 +7,34 @@ import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
-import cc.martincao.yuri.ui.detail.EventDetailFragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.LinearLayoutManager
+import cc.martincao.yuri.databinding.FragmentEventListBinding
 import cc.martincao.yuri.R
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import cc.martincao.yuri.ui.detail.EventDetailFragment
 import com.google.android.material.transition.MaterialSharedAxis
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 class EventListFragment : Fragment() {
+
+    private val viewModel: EventListViewModel by lazy {
+        ViewModelProvider(
+            this,
+            EventListViewModel.provideFactory(requireContext())
+        )[EventListViewModel::class.java]
+    }
+
+    private var binding: FragmentEventListBinding? = null
+    private val eventAdapter by lazy {
+        EventAdapter { event ->
+            viewModel.selectEvent(event.id)
+            navigateToDetail(event.id)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,7 +46,8 @@ class EventListFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_event_list, container, false)
+        binding = FragmentEventListBinding.inflate(inflater, container, false)
+        return binding?.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -35,11 +58,42 @@ class EventListFragment : Fragment() {
             insets
         }
 
-        view.findViewById<FloatingActionButton>(R.id.button_create_event).setOnClickListener {
-            requireActivity().supportFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container_view, EventDetailFragment())
-                .addToBackStack(null)
-                .commit()
+        // Use binding safely to configure views and lifecycle-aware collectors.
+        binding?.let { binding ->
+            binding.recyclerviewEventList.apply {
+                layoutManager = LinearLayoutManager(requireContext())
+                adapter = eventAdapter
+            }
+
+            binding.buttonCreateEvent.setOnClickListener {
+                viewModel.clearSelection()
+                navigateToDetail(null)
+            }
+
+            viewLifecycleOwner.lifecycleScope.launch {
+                repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    viewModel.uiState.collectLatest { state ->
+                        eventAdapter.submitList(state.events)
+                    }
+                }
+            }
         }
+    }
+
+    override fun onDestroyView() {
+        binding = null
+        super.onDestroyView()
+    }
+
+    private fun navigateToDetail(eventId: Long?) {
+        val fragment = EventDetailFragment().apply {
+            arguments = Bundle().apply {
+                eventId?.let { putLong(EventDetailFragment.EVENT_ID_KEY, it) }
+            }
+        }
+        requireActivity().supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_container_view, fragment)
+            .addToBackStack(null)
+            .commit()
     }
 }

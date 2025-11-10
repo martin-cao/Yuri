@@ -15,8 +15,6 @@
     <!-- Default Strings -->
     <string name="card_event_name">Event name</string>
     <string name="card_event_count">0</string>
-
-
     <!-- Accessibility Strings -->
     <string name="ac_create_new_event">Create new event</string>
 </resources>

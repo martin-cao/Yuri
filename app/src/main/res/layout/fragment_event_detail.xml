@@ -10,6 +10,7 @@
         android:id="@+id/detail_toggle_group"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_margin="24dp"
         android:gravity="center"
         android:padding="18dp"
         app:checkedButton="@+id/button_detail_countdown"
@@ -35,50 +36,70 @@
 
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
-    <LinearLayout
-        android:id="@+id/detail_container"
-        android:layout_width="match_parent"
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/detail_preview_card"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_margin="24dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/detail_toggle_group"
         app:layout_constraintEnd_toEndOf="parent"
-        android:orientation="vertical"
-        android:padding="24dp" >
+        app:cardCornerRadius="24dp"
+        app:cardUseCompatPadding="true">
 
-        <EditText
-            android:id="@+id/edittext_detail_title"
+        <LinearLayout
+            android:id="@+id/detail_container"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:drawableStart="@drawable/event_24px"
-            android:hint="@string/detail_title"
-            android:inputType="textMultiLine"
-            android:maxLines="1" />
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp" >
 
-        <EditText
-            android:id="@+id/edittext_detail_date"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:drawableStart="@drawable/alarm_24px"
-            android:hint="@string/detail_title"
-            android:inputType="date"
-            android:maxLines="1" />
+            <EditText
+                android:id="@+id/edittext_detail_title"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginVertical="4dp"
+                android:drawableStart="@drawable/event_24px"
+                android:hint="@string/detail_title"
+                android:inputType="textMultiLine"
+                android:maxLines="1" />
 
-        <EditText
-            android:id="@+id/edittext_detail_icon"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:drawableStart="@drawable/label_24px"
-            android:hint="@string/detail_title" />
+            <EditText
+                android:id="@+id/edittext_detail_date"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginVertical="4dp"
+                android:drawableStart="@drawable/alarm_24px"
+                android:hint="@string/detail_date"
+                android:inputType="none"
+                android:focusable="false"
+                android:clickable="true"
+                android:maxLines="1" />
 
-    </LinearLayout>
+            <EditText
+                android:id="@+id/edittext_detail_icon"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginVertical="4dp"
+                android:drawableStart="@drawable/label_24px"
+                android:hint="@string/detail_icon"
+                android:inputType="none"
+                android:focusable="false"
+                android:clickable="true" />
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.button.MaterialButton
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/detail_container"
+        app:layout_constraintTop_toBottomOf="@id/detail_preview_card"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        android:layout_margin="24dp"
         android:text="@string/detail_save"
-        android:backgroundTint="?attr/colorPrimary" />
+        android:backgroundTint="?attr/colorPrimary"
+        android:tag="detail_save_button" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

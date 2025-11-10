@@ -1,11 +1,14 @@
 package cc.martincao.yuri.model
 
 import java.util.Date
+import java.time.ZoneId
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 class Event {
     var id: Long = 0
     var title: String = ""
-    var date: Date = Date(1970, 1, 1)
+    var date: Date = Date(0)
     var colorIndex: Int = 1
     var iconResId: Int = 0
 
@@ -22,10 +25,10 @@ class Event {
     }
 
     fun hasDaysToNow(): Int {
-        val now = Date()
-        val diff = this.date.getTime() - now.getTime()
-        val days = (diff / (1000 * 60 * 60 * 24))
-        return days.toInt()
+        val zone: ZoneId = ZoneId.systemDefault()
+        val today: LocalDate = LocalDate.now(zone)
+        val eventDate: LocalDate = date.toInstant().atZone(zone).toLocalDate()
+        return ChronoUnit.DAYS.between(today, eventDate).toInt()
     }
 
     // Manual implementation of equals

@@ -1,12 +1,18 @@
 package cc.martincao.yuri.ui.main
 
+import android.util.TypedValue
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import androidx.annotation.AttrRes
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import cc.martincao.yuri.databinding.ViewEventItemBinding
 import cc.martincao.yuri.model.Event
+import cc.martincao.yuri.R
 
 class EventAdapter(
     private val onItemClick: (Event) -> Unit
@@ -29,11 +35,27 @@ class EventAdapter(
         private val binding: ViewEventItemBinding,
         private val onItemClick: (Event) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
+        private val dayLabel: TextView by lazy {
+            val resources = binding.root.resources
+            val context = binding.root.context
+            val viewId = resources.getIdentifier("textview_event_day", "id", context.packageName)
+            binding.root.findViewById<TextView>(viewId)
+        }
+
         @Suppress("SetTextI18n")
         fun bind(event: Event) {
             binding.textviewEventTitle.text = event.title
-            binding.textviewEventCount.text = event.hasDaysToNow().toString()
+            val days = event.hasDaysToNow()
+            if (days == 0) {
+                binding.textviewEventCount.text = "Today"
+                dayLabel.visibility = View.GONE
+            } else {
+                binding.textviewEventCount.text = days.toString()
+                dayLabel.visibility = View.VISIBLE
+            }
             binding.cardEventIcon.setImageResource(event.iconResId)
+            val color = resolveCardColor(binding.root, event.colorIndex)
+            binding.root.setCardBackgroundColor(color)
             binding.root.setOnClickListener {
                 onItemClick(event)
             }
@@ -47,6 +69,32 @@ class EventAdapter(
 
         override fun areContentsTheSame(oldItem: Event, newItem: Event): Boolean {
             return oldItem == newItem
+        }
+    }
+
+    companion object {
+        private fun resolveCardColor(view: View, colorIndex: Int): Int {
+            val attr = colorAttrForIndex(colorIndex)
+            val typedValue = TypedValue()
+            val theme = view.context.theme
+            val resolved = theme.resolveAttribute(attr, typedValue, true)
+            if (!resolved) {
+                return ContextCompat.getColor(view.context, android.R.color.transparent)
+            }
+            return if (typedValue.resourceId != 0) {
+                ContextCompat.getColor(view.context, typedValue.resourceId)
+            } else {
+                typedValue.data
+            }
+        }
+
+        @AttrRes
+        private fun colorAttrForIndex(colorIndex: Int): Int {
+            return when (colorIndex) {
+                2 -> R.attr.cardViewColor2
+                3 -> R.attr.cardViewColor3
+                else -> R.attr.cardViewColor1
+            }
         }
     }
 }
