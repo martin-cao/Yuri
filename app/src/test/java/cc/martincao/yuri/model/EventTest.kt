@@ -4,12 +4,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Test
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Date
 
 class EventTest {
     @Test
     fun toStringIncludesAllFields() {
-        val referenceDate = Date(1_700_000_000_000)
+        val referenceDate = LocalDate.parse("2026-01-01")
         val event = Event(id = 1, title = "Event", date = referenceDate, colorIndex = 1, iconResId = 1)
 
         val result = event.toString()
@@ -19,8 +21,7 @@ class EventTest {
 
     @Test
     fun hasDaysToNowReturnsPositiveForFutureDate() {
-        val threeDaysInMillis = 3L * 24 * 60 * 60 * 1000
-        val futureDate = Date(System.currentTimeMillis() + threeDaysInMillis)
+        val futureDate = LocalDate.parse("2026-01-01")
         val event = Event(id = 1, title = "Future Event", date = futureDate, colorIndex = 1, iconResId = 10)
 
         val result = event.hasDaysToNow()
@@ -30,7 +31,7 @@ class EventTest {
 
     @Test
     fun equalsAndHashCodeMatchForIdenticalEvents() {
-        val referenceDate = Date(1_700_000_000_000)
+        val referenceDate = LocalDate.parse("2026-01-01")
         val first = Event(id = 1, title = "Event", date = referenceDate, colorIndex = 2, iconResId = 12)
         val second = Event(id = 1, title = "Event", date = referenceDate, colorIndex = 2, iconResId = 12)
 
@@ -40,7 +41,7 @@ class EventTest {
 
     @Test
     fun copyCreatesDistinctInstanceWithUpdatedFields() {
-        val referenceDate = Date(1_700_000_000_000)
+        val referenceDate = LocalDate.parse("2026-01-01")
         val original = Event(id = 1, title = "Original", date = referenceDate, colorIndex = 3, iconResId = 14)
 
         val copy = original.copy(title = "Copy", colorIndex = 5)

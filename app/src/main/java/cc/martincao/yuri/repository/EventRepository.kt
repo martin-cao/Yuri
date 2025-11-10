@@ -5,7 +5,9 @@ import cc.martincao.yuri.data.EventEntity
 import cc.martincao.yuri.model.Event
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import java.util.Date
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 class EventRepository(
     private val eventDao: EventDao
@@ -42,16 +44,18 @@ class EventRepository(
 }
 
 // TODO: 使用了 Kotlin 的扩展函数，这允许我们在不继承类的情况下为类添加新功能。
+private val systemZoneId: ZoneId = ZoneId.systemDefault()
+
 private fun EventEntity.toModel(): Event {
     val event = Event()
     event.id = this.id
     event.title = this.title
     val parsedDate = this.date.toLongOrNull()?.let { timestamp ->
-        Date(timestamp)
+        Instant.ofEpochMilli(timestamp).atZone(systemZoneId).toLocalDate()
     } ?: runCatching {
-        Date(this.date)
+        LocalDate.parse(this.date)
     }.getOrElse {
-        Date(0)
+        LocalDate.ofEpochDay(0)
     }
     event.date = parsedDate
     event.colorIndex = this.colorIndex
@@ -64,7 +68,7 @@ private fun Event.toEntity(): EventEntity {
     return EventEntity(
         id = this.id,
         title = this.title,
-        date = this.date.time.toString(), // Store date as a string timestamp
+        date = this.date.atStartOfDay(systemZoneId).toInstant().toEpochMilli().toString(),
         colorIndex = this.colorIndex,
         iconResId = this.iconResId
     )

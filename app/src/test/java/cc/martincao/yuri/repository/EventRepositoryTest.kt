@@ -10,12 +10,15 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.util.Date
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 class EventRepositoryTest {
 
     private val fakeDao = FakeEventDao()
     private val repository = EventRepository(fakeDao)
+    private val zone: ZoneId = ZoneId.systemDefault()
 
     @Test
     fun getAllEventsMapsEntitiesToModels() = runTest {
@@ -35,14 +38,15 @@ class EventRepositoryTest {
         assertEquals(1, events.size)
         val event = events.first()
         assertEquals("Stored", event.title)
-        assertEquals(referenceDate, event.date.time)
+        val expectedDate = Instant.ofEpochMilli(referenceDate).atZone(zone).toLocalDate()
+        assertEquals(expectedDate, event.date)
         assertEquals(2, event.colorIndex)
         assertEquals(42, event.iconResId)
     }
 
     @Test
     fun addEventPersistsThroughDao() = runTest {
-        val referenceDate = Date(1_700_000_000_000)
+        val referenceDate = LocalDate.parse("2026-01-01")
         val model = Event(id = 0, title = "New", date = referenceDate, colorIndex = 3, iconResId = 50)
 
         repository.addEvent(model)
@@ -50,7 +54,8 @@ class EventRepositoryTest {
         val stored = fakeDao.events.firstOrNull()
         requireNotNull(stored)
         assertEquals("New", stored.title)
-        assertEquals(referenceDate.time.toString(), stored.date)
+        val expectedStoredMillis = referenceDate.atStartOfDay(zone).toInstant().toEpochMilli()
+        assertEquals(expectedStoredMillis.toString(), stored.date)
         assertEquals(3, stored.colorIndex)
         assertEquals(50, stored.iconResId)
     }
@@ -68,7 +73,8 @@ class EventRepositoryTest {
             )
         )
 
-        val updated = Event(id = id, title = "Updated", date = Date(dateMillis), colorIndex = 5, iconResId = 15)
+        val updatedDate = Instant.ofEpochMilli(dateMillis).atZone(zone).toLocalDate()
+        val updated = Event(id = id, title = "Updated", date = updatedDate, colorIndex = 5, iconResId = 15)
         repository.updateEvent(updated)
 
         val stored = fakeDao.events.first { it.id == id }
@@ -89,7 +95,8 @@ class EventRepositoryTest {
             )
         )
 
-        repository.deleteEvent(Event(id = id, title = "Temp", date = Date(1_700_000_000_000), colorIndex = 2, iconResId = 20))
+        val storedDate = Instant.ofEpochMilli(1_700_000_000_000).atZone(zone).toLocalDate()
+        repository.deleteEvent(Event(id = id, title = "Temp", date = storedDate, colorIndex = 2, iconResId = 20))
 
         assertNull(fakeDao.getEventById(id))
     }

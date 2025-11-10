@@ -1,5 +1,7 @@
 package cc.martincao.yuri.model
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import java.util.Date
 import java.time.ZoneId
 import java.time.LocalDate
@@ -8,7 +10,8 @@ import java.time.temporal.ChronoUnit
 class Event {
     var id: Long = 0
     var title: String = ""
-    var date: Date = Date(0)
+    @RequiresApi(Build.VERSION_CODES.O)
+    var date: LocalDate = LocalDate.now()
     var colorIndex: Int = 1
     var iconResId: Int = 0
 
@@ -16,7 +19,7 @@ class Event {
     constructor() {
     }
 
-    constructor(id: Long, title: String, date: Date, colorIndex: Int, iconResId: Int) {
+    constructor(id: Long, title: String, date: LocalDate, colorIndex: Int, iconResId: Int) {
         this.id = id
         this.title = title
         this.date = date
@@ -24,11 +27,11 @@ class Event {
         this.iconResId = iconResId
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     fun hasDaysToNow(): Int {
         val zone: ZoneId = ZoneId.systemDefault()
         val today: LocalDate = LocalDate.now(zone)
-        val eventDate: LocalDate = date.toInstant().atZone(zone).toLocalDate()
-        return ChronoUnit.DAYS.between(today, eventDate).toInt()
+        return ChronoUnit.DAYS.between(today, date).toInt()
     }
 
     // Manual implementation of equals
@@ -94,7 +97,7 @@ class Event {
     fun copy(
         id: Long = this.id,
         title: String = this.title,
-        date: Date = this.date,
+        date: LocalDate = this.date,
         colorIndex: Int = this.colorIndex,
         iconResId: Int = this.iconResId
     ): Event {

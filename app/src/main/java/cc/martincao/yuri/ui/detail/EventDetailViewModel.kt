@@ -16,7 +16,9 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.Date
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 private const val DEFAULT_COLOR_INDEX = 1
 private const val COLOR_INDEX_EVENT = 1
@@ -42,6 +44,8 @@ class EventDetailViewModel(
     private val eventId: Long?
 ) : ViewModel() {
 
+    private val systemZone: ZoneId = ZoneId.systemDefault()
+
     private val _uiState = MutableStateFlow(EventDetailUiState(isNew = eventId == null))
     val uiState: StateFlow<EventDetailUiState> = _uiState.asStateFlow()
 
@@ -54,10 +58,12 @@ class EventDetailViewModel(
                 val stored = repository.getEventById(eventId)
                 if (stored != null) {
                     _uiState.update { state ->
-                        val countdown = stored.date.time >= System.currentTimeMillis()
+                        val storedMillis = stored.date.toEpochMillis()
+                        val today = LocalDate.now(systemZone)
+                        val countdown = !stored.date.isBefore(today)
                         state.copy(
                             title = stored.title,
-                            dateMillis = stored.date.time,
+                            dateMillis = storedMillis,
                             iconResId = stored.iconResId,
                             colorIndex = stored.colorIndex,
                             isCountdown = countdown
@@ -105,7 +111,7 @@ class EventDetailViewModel(
             val event = Event(
                 id = eventIdForSave,
                 title = state.title,
-                date = Date(state.dateMillis),
+                date = millisToLocalDate(state.dateMillis),
                 colorIndex = state.colorIndex,
                 iconResId = state.iconResId
             )
@@ -134,6 +140,16 @@ class EventDetailViewModel(
             !isCountdown && millis > now -> now
             else -> millis
         }
+    }
+
+    private fun millisToLocalDate(millis: Long): LocalDate {
+        return Instant.ofEpochMilli(millis)
+            .atZone(systemZone)
+            .toLocalDate()
+    }
+
+    private fun LocalDate.toEpochMillis(): Long {
+        return atStartOfDay(systemZone).toInstant().toEpochMilli()
     }
 
     companion object {
