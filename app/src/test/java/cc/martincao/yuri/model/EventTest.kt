@@ -7,6 +7,15 @@ import org.junit.Test
 import java.util.Date
 
 class EventTest {
+    @Test
+    fun toStringIncludesAllFields() {
+        val referenceDate = Date(1_700_000_000_000)
+        val event = Event(id = 1, title = "Event", date = referenceDate, colorIndex = 1, iconResId = 1)
+
+        val result = event.toString()
+
+        assertEquals("Event(id=1, title='Event', date=Wed Nov 15 06:13:20 CST 2023, colorIndex=1, iconResId=1)", result)
+    }
 
     @Test
     fun hasDaysToNowReturnsPositiveForFutureDate() {
