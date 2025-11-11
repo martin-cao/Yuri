@@ -2,8 +2,10 @@ package cc.martincao.yuri.ui.main
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
@@ -14,6 +16,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import cc.martincao.yuri.databinding.FragmentEventListBinding
 import cc.martincao.yuri.R
+import cc.martincao.yuri.model.Event
 import cc.martincao.yuri.ui.detail.EventDetailFragment
 import com.google.android.material.transition.MaterialSharedAxis
 import kotlinx.coroutines.flow.collectLatest
@@ -30,10 +33,15 @@ class EventListFragment : Fragment() {
 
     private var binding: FragmentEventListBinding? = null
     private val eventAdapter by lazy {
-        EventAdapter { event ->
-            viewModel.selectEvent(event.id)
-            navigateToDetail(event.id)
-        }
+        EventAdapter(
+            onItemClick = { event ->
+                viewModel.selectEvent(event.id)
+                navigateToDetail(event.id)
+            },
+            onItemLongPress = { event, anchor ->
+                showEventContextMenu(anchor, event)
+            }
+        )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -95,5 +103,25 @@ class EventListFragment : Fragment() {
             .replace(R.id.fragment_container_view, fragment)
             .addToBackStack(null)
             .commit()
+    }
+
+    private fun showEventContextMenu(anchor: View, event: Event) {
+        PopupMenu(requireContext(), anchor).apply {
+            menu.add(Menu.NONE, MENU_ID_DELETE, Menu.NONE, getString(R.string.action_delete))
+            setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    MENU_ID_DELETE -> {
+                        viewModel.deleteEvent(event)
+                        true
+                    }
+                    else -> false
+                }
+            }
+            show()
+        }
+    }
+
+    companion object {
+        private const val MENU_ID_DELETE = 1
     }
 }

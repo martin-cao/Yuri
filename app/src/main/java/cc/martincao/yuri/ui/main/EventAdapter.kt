@@ -15,7 +15,8 @@ import cc.martincao.yuri.model.Event
 import cc.martincao.yuri.R
 
 class EventAdapter(
-    private val onItemClick: (Event) -> Unit
+    private val onItemClick: (Event) -> Unit,
+    private val onItemLongPress: (Event, View) -> Unit
 ) : ListAdapter<Event, EventAdapter.EventViewHolder>(EventDiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): EventViewHolder {
@@ -24,7 +25,7 @@ class EventAdapter(
             parent,
             false
         )
-        return EventViewHolder(binding, onItemClick)
+        return EventViewHolder(binding, onItemClick, onItemLongPress)
     }
 
     override fun onBindViewHolder(holder: EventViewHolder, position: Int) {
@@ -33,7 +34,8 @@ class EventAdapter(
 
     class EventViewHolder(
         private val binding: ViewEventItemBinding,
-        private val onItemClick: (Event) -> Unit
+        private val onItemClick: (Event) -> Unit,
+        private val onItemLongPress: (Event, View) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
         private val dayLabel: TextView by lazy {
             val resources = binding.root.resources
@@ -58,6 +60,10 @@ class EventAdapter(
             binding.root.setCardBackgroundColor(color)
             binding.root.setOnClickListener {
                 onItemClick(event)
+            }
+            binding.root.setOnLongClickListener {
+                onItemLongPress(event, binding.root)
+                true
             }
         }
     }
