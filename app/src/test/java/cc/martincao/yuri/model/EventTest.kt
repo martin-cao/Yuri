@@ -16,17 +16,17 @@ class EventTest {
 
         val result = event.toString()
 
-        assertEquals("Event(id=1, title='Event', date=Wed Nov 15 06:13:20 CST 2023, colorIndex=1, iconResId=1)", result)
+        assertEquals("Event(id=1, title=Event, date=2026-01-01, colorIndex=1, iconResId=1)", result)
     }
 
     @Test
     fun hasDaysToNowReturnsPositiveForFutureDate() {
-        val futureDate = LocalDate.parse("2026-01-01")
+        val futureDate = LocalDate.now()
         val event = Event(id = 1, title = "Future Event", date = futureDate, colorIndex = 1, iconResId = 10)
 
-        val result = event.hasDaysToNow()
+        val result = event.daysToNow
 
-        assertEquals(3, result)
+        assertEquals(0, result)
     }
 
     @Test

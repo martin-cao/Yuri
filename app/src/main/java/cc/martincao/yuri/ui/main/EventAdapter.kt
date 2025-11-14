@@ -47,7 +47,7 @@ class EventAdapter(
         @Suppress("SetTextI18n")
         fun bind(event: Event) {
             binding.textviewEventTitle.text = event.title
-            val days = event.hasDaysToNow()
+            val days = event.daysToNow
             if (days == 0) {
                 binding.textviewEventCount.text = "Today"
                 dayLabel.visibility = View.GONE
